@@ -1,0 +1,292 @@
+{
+  "defaults": {
+    "draws": 10000,
+    "seed": 517,
+    "clock": "target-end replay",
+    "output_root": "outputs/g5",
+    "threads": 1,
+    "trusted_paths_sha256": {
+      "data/public/WESAD/WESAD.zip": "5e15d2606adf16d819ba535c1786d92e94bae5ff5392f7ae01fb63f9938fd71c",
+      "data/public/PPG-DaLiA/PPG_FieldStudy.zip": "fcda4d13f6475e88a24f1ef9658627dc98e04dd5c5dd790cd2b0a1a22e31913b",
+      "data/public/PhysioNet-Wearable/wearable-device-dataset-1.0.1.zip": "afbff3e8e7230bdc765d0ccfc5c3460964021cdfefa8e351f8ad8f78a1b27c48",
+      "data/public/EmpaticaE4Stress/EmpaticaE4Stress_v2.zip": "c37f133f1f41266602f734d8ef2473bf599a7a355df88be3f8d24493b6bd15a5",
+      "data/public/Aveiro-BITalino/Aveiro_BITalino_v1.zip": "4ca43de29f7ca0e27834ac919ac8b6e8eaeabde3b38e98069ba69cb059556290",
+      "data/public/CEAP/CEAP-360VR-Dataset-master.zip": "f3a509ba1faec36ab68de5ba4ecb1e90832bfa6b7262b5fb3615242a3a4e8e4f",
+      "data/public/CASE/CASE_full.zip": "03818aa2e017e53ca7f7c9a39e9268ec6eeb7afd5ee245d5745f258e9e3c554e",
+      "data/public/EmoWear/csv.zip": "dfd7c45db3204414f0b097b8bbf90bc580494105d92324281844b8ef2cb1fd61",
+      "data/public/EmoWear/meta.csv": "52f18782f182f651ea64515eca47abc112380854b91f08d0dff4ba2651f7037f",
+      "data/public/EmoWear/questionnaire.csv": "5ddbd1ce647a3cab04858b166545a72c4b24dfbb1c128c76a147573b51abc7bc",
+      "data/reproduction/G5_HealthSense_Reproduction_Kit_EN.zip": "337b47978d11599bcd59e8225c864494e9bc2a8f832f1a94d51ab6ab19d1961b"
+    }
+  },
+  "tasks": {
+    "hr-bias": {
+      "adapter": "archived_hr",
+      "dataset": "PPG-DaLiA",
+      "inputs": {
+        "kit": "data/reproduction/G5_HealthSense_Reproduction_Kit_EN.zip",
+        "public_zip": "data/public/PPG-DaLiA/PPG_FieldStudy.zip"
+      },
+      "arms": [
+        "single8",
+        "past_mean",
+        "past_median",
+        "single12",
+        "past_mean_bias",
+        "future2",
+        "future4"
+      ],
+      "historical": true
+    },
+    "affect-cells": {
+      "adapter": "archived_affect",
+      "dataset": "WESAD",
+      "inputs": {
+        "kit": "data/reproduction/G5_HealthSense_Reproduction_Kit_EN.zip"
+      },
+      "arms": [
+        "early_early",
+        "early_recent",
+        "recent_early",
+        "recent_recent"
+      ],
+      "historical": true
+    },
+    "stress-episodes": {
+      "adapter": "archived_events",
+      "include_meditation_as_nonstress": false,
+      "dataset": "WESAD",
+      "inputs": {
+        "kit": "data/reproduction/G5_HealthSense_Reproduction_Kit_EN.zip",
+        "public_zip": "data/public/WESAD/WESAD.zip"
+      },
+      "arms": [
+        "independent",
+        "selected"
+      ],
+      "entry": 0,
+      "release_grid": [
+        0,
+        -0.15
+      ]
+    },
+    "hr-development": {
+      "adapter": "publisher_hr",
+      "dataset": "PPG-DaLiA",
+      "inputs": {
+        "public_zip": "data/public/PPG-DaLiA/PPG_FieldStudy.zip"
+      },
+      "arms": [
+        "single8",
+        "past_mean",
+        "past_median",
+        "single12",
+        "past_mean_bias",
+        "quality",
+        "quality_bias",
+        "quality_shuffled",
+        "top1",
+        "top3_fixed",
+        "top3_bvp",
+        "top3_acc",
+        "global_shift",
+        "directional",
+        "expanded_point",
+        "expanded_corrected",
+        "persistence",
+        "recovery",
+        "direct_residual",
+        "recovery_residual",
+        "inner_selected"
+      ]
+    },
+    "hr-transfer": {
+      "adapter": "publisher_hr",
+      "dataset": "WESAD",
+      "inputs": {
+        "public_zip": "data/public/WESAD/WESAD.zip",
+        "lock": "data/locks/hr/model.json"
+      },
+      "arms": [
+        "single8",
+        "past_mean",
+        "past_mean_bias",
+        "locked_winner"
+      ]
+    },
+    "spama": {
+      "adapter": "versioned_predictions",
+      "dataset": "WESAD",
+      "inputs": {
+        "registry": "data/derived/spama/targets.csv",
+        "scores": "data/derived/spama/estimates.csv",
+        "version": "data/derived/spama/source.json"
+      },
+      "arms": [
+        "SpaMaPlus"
+      ]
+    },
+    "affect-rules": {
+      "adapter": "archived_affect",
+      "dataset": "WESAD",
+      "inputs": {
+        "kit": "data/reproduction/G5_HealthSense_Reproduction_Kit_EN.zip"
+      },
+      "arms": [
+        "early_early",
+        "early_recent",
+        "recent_early",
+        "recent_recent",
+        "two_margin",
+        "retuned",
+        "softened",
+        "no_veto",
+        "signed",
+        "combined",
+        "conservative",
+        "quality_strict",
+        "quality_fallback",
+        "trajectory_strict",
+        "trajectory_fallback"
+      ]
+    },
+    "affect-representation": {
+      "adapter": "archived_affect",
+      "dataset": "WESAD",
+      "inputs": {
+        "kit": "data/reproduction/G5_HealthSense_Reproduction_Kit_EN.zip"
+      },
+      "arms": [
+        "C/P motion-matched pairwise versus neutral and stress",
+        "frozen C",
+        "diagnostic time-only"
+      ]
+    },
+    "affect-cnn": {
+      "adapter": "archived_affect",
+      "dataset": "WESAD",
+      "inputs": {
+        "kit": "data/reproduction/G5_HealthSense_Reproduction_Kit_EN.zip",
+        "public_zip": "data/public/WESAD/WESAD.zip",
+        "activation": "data/locks/affect/cnn_activation.json"
+      },
+      "arms": [
+        "causal four-rate CNN",
+        "frozen C"
+      ]
+    },
+    "affect-rest": {
+      "adapter": "archive_transfer",
+      "dataset": "public rest",
+      "inputs": {
+        "kit": "data/reproduction/G5_HealthSense_Reproduction_Kit_EN.zip"
+      },
+      "arms": [
+        "early",
+        "recent_fixed_early_cut",
+        "C"
+      ],
+      "historical": true
+    },
+    "affect-films": {
+      "adapter": "archive_transfer",
+      "dataset": "film proxies",
+      "inputs": {
+        "kit": "data/reproduction/G5_HealthSense_Reproduction_Kit_EN.zip"
+      },
+      "arms": [
+        "CEAP arousal match",
+        "CASE bracketed",
+        "Aveiro deduplicated",
+        "EmoWear within position"
+      ]
+    },
+    "packet-policies": {
+      "adapter": "receipts",
+      "dataset": "instrumented",
+      "inputs": {
+        "kit": "data/reproduction/G5_HealthSense_Reproduction_Kit_EN.zip",
+        "manifest": "data/instrumented/blocks.csv",
+        "raw": "data/instrumented/sessions"
+      },
+      "arms": [
+        "fixed8",
+        "observed",
+        "immediate",
+        "uniform",
+        "anchor_first",
+        "test_first"
+      ],
+      "clock": "measured",
+      "policies": [
+        "fixed8",
+        "observed",
+        "immediate",
+        "uniform",
+        "anchor_first",
+        "test_first"
+      ],
+      "budgets": [
+        0,
+        1,
+        2
+      ],
+      "cap": 4,
+      "sync_error": 0
+    },
+    "confirmation": {
+      "adapter": "receipts",
+      "dataset": "independent",
+      "inputs": {
+        "kit": "data/reproduction/G5_HealthSense_Reproduction_Kit_EN.zip",
+        "registration": "data/confirmation/registration.json",
+        "manifest": "data/confirmation/blocks.csv",
+        "raw": "data/confirmation/sessions"
+      },
+      "arms": [
+        "early",
+        "recent",
+        "fallback",
+        "candidate"
+      ],
+      "clock": "measured"
+    },
+    "legacy-controls": {
+      "adapter": "archived_controls",
+      "dataset": "G5",
+      "inputs": {
+        "kit": "data/reproduction/G5_HealthSense_Reproduction_Kit_EN.zip"
+      },
+      "arms": [
+        "header",
+        "point",
+        "fusion",
+        "ensemble",
+        "selective",
+        "conformal",
+        "triplication",
+        "leaf_size",
+        "reserve",
+        "signed",
+        "combined",
+        "rearm_amusement"
+      ]
+    },
+    "rcp-controls": {
+      "adapter": "json",
+      "dataset": "historical-RCP",
+      "inputs": {
+        "registry": "data/restricted/RCP/timeline.json",
+        "version": "data/restricted/RCP/original_artifacts.json"
+      },
+      "arms": [
+        "C0",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5"
+      ]
+    }
+  }
+}

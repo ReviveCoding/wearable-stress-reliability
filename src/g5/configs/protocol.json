@@ -1,0 +1,152 @@
+{
+  "version": "G5-integrated-1",
+  "design_sha256": "727b470a62e0b8071ae0b13d9070bb67de602e002313dde59341cc7c8324bfb1",
+  "common": {
+    "bootstrap": "frozen predictions, person clusters; entire wearing retained",
+    "draws": 10000,
+    "seed": 517,
+    "primary": "one per task",
+    "weighting": [
+      "pooled",
+      "equal person"
+    ],
+    "calibration_rotation": "separate from fixed-prediction uncertainty",
+    "positive_failure": "miss for known positive",
+    "unseen_films": "requires held_films and test_films or prospectively registered novel films"
+  },
+  "heart": {
+    "source_targets": "8 s window at 2 s hop; centered12 archived key+2 s",
+    "policy": "inner leave-one-person-out then outer held person, refit winner on all development for export",
+    "primary": "candidate minus fitted equal-person bias mean absolute error",
+    "fft": {
+      "hz": 64,
+      "length": 2048,
+      "window": "linear detrend, Hann",
+      "range_hz": [
+        0.7,
+        3.3
+      ],
+      "min_separation_hz": 0.125,
+      "k": [
+        1,
+        3
+      ],
+      "tolerance_bpm": 5
+    },
+    "quality": {
+      "uniform_mixture": 0.5,
+      "features": [
+        "relative prominence",
+        "spectral concentration",
+        "native coverage"
+      ],
+      "negative": "within-person contiguous block shuffle"
+    },
+    "bands": {
+      "widths": [
+        10,
+        20,
+        30
+      ],
+      "primary_width": 20,
+      "lower_fractions": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "tie": "nearest symmetric then smaller fraction",
+      "coverage": 0.8
+    },
+    "recovery": {
+      "taus": [
+        10,
+        30,
+        60,
+        120
+      ],
+      "input": "previous issued wrist, earlier rest, causal motion low/high thresholds 2/4 counts, fallback corrected mean",
+      "ridge": [
+        0.1,
+        1
+      ]
+    },
+    "promotion": "matched MAE and coverage; inspect rapid and participant influence; transfer upper paired CI <0"
+  },
+  "affect": {
+    "split": "frozen 9 train, 3 calibration, 3 test per fold",
+    "reference": "WESAD first/last 3 within 9; held-site baseline/update rest then tests",
+    "cells": [
+      "early_early",
+      "early_recent",
+      "recent_early",
+      "recent_recent"
+    ],
+    "d": [
+      "-ln2",
+      "-ln1.5",
+      0,
+      "ln1.5",
+      "ln2"
+    ],
+    "ties": [
+      "max person recall",
+      "min stress FP",
+      "min neutral FP",
+      "min |d|",
+      "max d"
+    ],
+    "c": "least restrictive strict cutoff passing pooled/person neutral 10% and C class budgets; include no alert",
+    "quality": "motion <=.5, missing <=.05",
+    "pht": "person-training median normalized rest curves; calibration 90th percentile",
+    "pairwise": "ridge logistic pair differences, within-person nearest motion separately by negative class",
+    "cnn": "four causal native-rate length-5, width 4 branches, time mean, three-class linear head; CPU-compatible",
+    "promotion": "external rest, low-FP rank and reach; new efficacy confirmed only with locked cohort"
+  },
+  "timing": {
+    "budgets_s_per_target": [
+      0,
+      1,
+      2
+    ],
+    "max_s_per_issue": 4,
+    "sync": "admissible lower and upper bounds; measured arrival, display, policy replay distinguished",
+    "fallback": "early only if independently valid; early cutoff"
+  },
+  "stress": {
+    "selection": "development only; first feasible <=8 false min/h, then duration recall, burden, stable policy order",
+    "entry_streak": [
+      1,
+      2
+    ],
+    "release_streak": [
+      1,
+      2
+    ],
+    "expiry": "one hop / declared release / session end",
+    "original_rcp_screens": [
+      "S5 detected",
+      "first alert <=60 s",
+      "false minutes per nonstress hour <=8"
+    ]
+  },
+  "confirmation": {
+    "self_report": "assigned amusement >=6 and neutrality <=2, or reverse; separately confirmed stress",
+    "minimum": "two sessions, two films per condition per session, intervening activity",
+    "alpha": 0.05,
+    "neutral_caps": [
+      0.1,
+      0.1
+    ],
+    "effect": "paired person recall lower CI >0",
+    "family": "fixed sequence recent vs early, then locked candidate vs recent",
+    "candidate_endpoint_defaults": {
+      "deadline_grace_s": 0,
+      "minimum_coverage": "matched recent C issued fraction at the registered deadline",
+      "stress_excess_limit": 0,
+      "population": "all registered target windows, with confirmed outcomes for class-specific rates"
+    },
+    "planning": "126 complete people only an illustrative historical assumption; re-estimate from development variability and completion"
+  }
+}

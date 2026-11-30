@@ -32,3 +32,12 @@ build/
 
 # Python build outputs
 .mypy_cache/
+
+# Local research inputs and participant-level records
+data/public/
+data/reproduction/
+data/restricted/
+data/derived/
+data/instrumented/
+data/confirmation/
+data/locks/

@@ -1,0 +1,96 @@
+{
+  "heart_rate": {
+    "dataset": "PPG-DaLiA",
+    "participants": 15,
+    "common_targets": 64622,
+    "rapid_common_targets": 8885,
+    "delayed_targets": {
+      "future2": 64637,
+      "future4": 64637
+    },
+    "past_mean_mae_bpm": 16.275128,
+    "bias_corrected_mae_bpm": 15.51945,
+    "reduction_bpm": 0.755678,
+    "reduction_95pct_participant_bootstrap_bpm": [
+      0.342,
+      1.1818
+    ],
+    "disposition": "retain baseline"
+  },
+  "affect": {
+    "dataset": "WESAD",
+    "issued": 932,
+    "amusement_flagged_and_total": [
+      52,
+      172
+    ],
+    "neutral_flagged_and_total": [
+      28,
+      439
+    ],
+    "stress_flagged_and_total": [
+      28,
+      321
+    ]
+  },
+  "stress_alerts": {
+    "dataset": "WESAD",
+    "analysis": "fixed_policy_clock_corrected_replay",
+    "policy_reselected": false,
+    "new_predictions": 0,
+    "matched_stress_keys": 321,
+    "episodes": 15,
+    "budget_minutes_per_confirmed_nonstress_hour": 8,
+    "baseline": {
+      "planned": 2895,
+      "issued": 932,
+      "false_seconds": 3120.0,
+      "nonstress_seconds": 23186.004285714283,
+      "first60_notes": 10,
+      "detected": 14,
+      "censored": 1,
+      "false_minutes_per_nonstress_hour": 8.073836168284526
+    },
+    "previously_selected": {
+      "planned": 2895,
+      "issued": 932,
+      "false_seconds": 3407.0,
+      "nonstress_seconds": 23186.004285714283,
+      "first60_notes": 8,
+      "detected": 14,
+      "censored": 1,
+      "false_minutes_per_nonstress_hour": 8.816525585046596
+    },
+    "duration_recall_difference": {
+      "delta": 0.040781975204091686,
+      "lower": -0.009916074724487025,
+      "upper": 0.1034317124531129,
+      "n": 15
+    }
+  },
+  "external_rest": {
+    "dataset": "PhysioNet Wearable",
+    "fold": 1,
+    "people": 34,
+    "targets": 568,
+    "early_flags": 122,
+    "recent_flags": 35,
+    "participant_mean_flag_rate_difference": -0.1076,
+    "interval_95pct": [
+      -0.2065,
+      -0.0126
+    ]
+  },
+  "external_films": {
+    "dataset": "EmoWear",
+    "fold": 1,
+    "contrast": "within-position",
+    "people": 48,
+    "valid_pairs": 53902,
+    "agreement": 0.5109,
+    "interval_95pct": [
+      0.4953,
+      0.5261
+    ]
+  }
+}
