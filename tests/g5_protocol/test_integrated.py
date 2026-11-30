@@ -79,22 +79,33 @@ class Integrated(unittest.TestCase):
         return out, rows
 
     def test_planning_and_help_no_side_effects(self):
-        # An input FIFO would block on any open. Install an explicit deny hook as well.
         fake = self.root / "data"
-        os.mkfifo(fake)
+        fake.write_bytes(b"planning must not open this input")
+
+        def deny_input_open(opener):
+            def check(path, *args, **kwargs):
+                if isinstance(path, (str, os.PathLike)) and Path(path) == fake:
+                    raise AssertionError("planning opened a data file")
+                return opener(path, *args, **kwargs)
+
+            return check
+
         cfg = self.root / "config.json"
         fixtures.save(cfg, {"inputs": {"registry": str(fake)}})
         out = self.root / "never" / "created"
         with (
+            patch("io.open", deny_input_open(io.open)),
+            patch("builtins.open", deny_input_open(open)),
             patch("g5.cli.execute", side_effect=AssertionError),
             contextlib.redirect_stdout(io.StringIO()),
         ):
             self.assertEqual(
                 cli.main(["plan", "hr-bias", "--config", str(cfg), "--output", str(out)]), 0
             )
-            self.assertEqual(
-                cli.main(["preflight", "hr-bias", "--config", str(cfg), "--output", str(out)]), 2
-            )
+            preflight = ["preflight", "hr-bias", "--config", str(cfg), "--output", str(out)]
+            self.assertEqual(cli.main(preflight), 0)
+            fake.unlink()
+            self.assertEqual(cli.main(preflight), 2)
         self.assertFalse(out.parent.exists())
         script = "import sys,runpy;sys.argv=['g5','plan','hr-bias'];\ntry: runpy.run_module('g5.cli',run_name='__main__')\nexcept SystemExit: pass\nassert not {'numpy','torch','g5.assets','g5.protocol','sklearn'}&sys.modules.keys()"
         subprocess.run([sys.executable, "-B", "-c", script], check=True, capture_output=True)
