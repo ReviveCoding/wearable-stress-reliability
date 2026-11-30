@@ -17,7 +17,7 @@ On PPG-DaLiA, bias correction reduced participant-mean heart-rate error from 16.
 
 The canonical output combines participant-disjoint scoring, calibration, threshold selection on development participants only, robustness scenarios, latency, release decisions, figures, model cards, and checksum-verified artifacts.
 
-## Run the synthetic CPU benchmark
+## Install and run the synthetic CPU benchmark
 
 ```powershell
 python -m venv .venv
@@ -25,11 +25,11 @@ python -m venv .venv
 python -m pip install --upgrade pip
 python -m pip install -e ".[dev]"
 python -m pip check
-python -m healthsense.cli smoke --output-root outputs --run-id smoke-local --overwrite
+python -m healthsense.cli smoke --output-root outputs --run-id smoke-local
 python scripts/verify_artifacts.py outputs/smoke-local
 ```
 
-On Linux/macOS, activate with `source .venv/bin/activate`.
+These commands run from a source checkout. Use a new run ID to keep an earlier result. On Linux/macOS, activate with `source .venv/bin/activate`.
 
 The default packaged configuration is CPU-only by design, allowing the same smoke path to run locally and on GitHub-hosted CPU runners. It is a synthetic engineering check, not WESAD or PhysioNet evidence.
 
@@ -48,6 +48,8 @@ healthsense-protocol run hr-bias --input kit=/path/to/G5_HealthSense_Reproductio
 
 Each run writes its decision ledger, participant summaries, timing, input hashes and verification result into a new directory. The stress protocol uses WESAD baseline and amusement as confirmed nonstress. Use `python -m g5.cli --help` for the task list.
 
+To resume from a Git bundle or check results copied between Windows and Linux, see the [instructions for moving a project](docs/moving-a-project.md).
+
 ## Local verification
 
 ```sh
@@ -60,7 +62,7 @@ The numerical environment used for archival comparisons and the optional reprodu
 ## Real-data boundaries
 
 - Raw WESAD and PhysioNet data are excluded from version control and release bundles.
-- WESAD pickle parsing requires explicit `--trust-pickle` acknowledgement.
+- The `healthsense prepare-wesad` command requires `--trust-pickle` for the original WESAD files.
 - Prepared PhysioNet windows remain unlabelled until a reviewed tag map is supplied.
 - External validation requires a shared feature schema and cannot select a champion or advance a release.
 - C3's reference anchors are built from training data only. A training row cannot reference itself as an anchor.

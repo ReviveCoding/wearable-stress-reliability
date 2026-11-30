@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 
 def _sha256(path: Path) -> str:
@@ -15,11 +15,14 @@ def _sha256(path: Path) -> str:
 
 
 def _manifest_file(root: Path, relative: str) -> Path:
-    candidate = Path(relative)
-    if not relative or candidate.is_absolute() or ".." in candidate.parts:
+    portable = PureWindowsPath(relative)
+    if not portable.parts or portable.anchor or ".." in portable.parts:
         raise ValueError("relative_path must be a non-empty relative path without traversal")
     resolved_root = root.resolve()
-    resolved = (resolved_root / candidate).resolve()
+    # Older Windows manifests use backslashes. On POSIX a literal backslash can also name a file.
+    native = resolved_root / relative
+    candidate = native if native.is_file() else resolved_root.joinpath(*portable.parts)
+    resolved = candidate.resolve()
     if resolved_root != resolved and resolved_root not in resolved.parents:
         raise ValueError("relative_path resolves outside the artifact root")
     return resolved
@@ -57,7 +60,7 @@ def main() -> int:
     checksum_mismatch: list[str] = []
     size_mismatch: list[str] = []
     invalid_rows: list[str] = []
-    seen_paths: set[str] = set()
+    seen_paths: set[Path] = set()
     for row_index, row in enumerate(rows):
         if not isinstance(row, dict):
             invalid_rows.append(f"row {row_index}: not an object")
@@ -68,10 +71,6 @@ def main() -> int:
         if not isinstance(relative, str):
             invalid_rows.append(f"row {row_index}: invalid relative_path")
             continue
-        if relative in seen_paths:
-            invalid_rows.append(f"row {row_index}: duplicate relative_path {relative!r}")
-            continue
-        seen_paths.add(relative)
         if not isinstance(size, int) or size < 0:
             invalid_rows.append(f"row {row_index}: invalid size_bytes for {relative!r}")
             continue
@@ -87,12 +86,16 @@ def main() -> int:
         except ValueError as exc:
             invalid_rows.append(f"row {row_index}: {exc}")
             continue
+        if file in seen_paths:
+            invalid_rows.append(f"row {row_index}: duplicate relative_path {relative!r}")
+            continue
+        seen_paths.add(file)
         if not file.is_file():
             missing.append(relative)
             continue
         if size != file.stat().st_size:
             size_mismatch.append(relative)
-        if checksum != _sha256(file):
+        if checksum.lower() != _sha256(file):
             checksum_mismatch.append(relative)
     if invalid_rows or missing or checksum_mismatch or size_mismatch:
         raise SystemExit(

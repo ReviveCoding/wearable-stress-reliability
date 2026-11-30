@@ -69,3 +69,40 @@ def test_artifact_writer_atomic_writes_leave_no_temporary_files(tmp_path: Path) 
     writer.json("state.json", {"ok": True})
     writer.table("table.csv", pd.DataFrame({"x": [1, 2]}))
     assert not list(writer.root.rglob(".*.tmp-*"))
+
+
+def test_manifest_round_trip_across_operating_systems(tmp_path: Path) -> None:
+    writer = ArtifactWriter.create(tmp_path, "portable")
+    writer.text("reports/metrics.txt", "example\n")
+    manifest_file = writer.manifest()
+    manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+    entry = manifest["files"][0]
+    assert entry["relative_path"] == "reports/metrics.txt"
+
+    entry["relative_path"] = r"reports\metrics.txt"
+    entry["sha256"] = entry["sha256"].upper()
+    manifest_file.write_text(json.dumps(manifest), encoding="utf-8")
+    script = Path(__file__).resolve().parents[1] / "scripts" / "verify_artifacts.py"
+    command = [sys.executable, str(script), str(writer.root)]
+    result = subprocess.run(command, capture_output=True, check=True, text=True)
+    assert json.loads(result.stdout)["artifact_count"] == 1
+
+    manifest["files"].append({**entry, "relative_path": "reports/metrics.txt"})
+    manifest["artifact_count"] = 2
+    manifest_file.write_text(json.dumps(manifest), encoding="utf-8")
+    result = subprocess.run(command, capture_output=True, check=False, text=True)
+    assert result.returncode != 0
+    assert "duplicate relative_path" in result.stderr
+
+
+def test_source_fingerprint_uses_portable_relative_paths(tmp_path: Path) -> None:
+    from healthsense.utils.io import sha256_file, sha256_text, tree_fingerprint
+
+    folder = tmp_path / "models"
+    folder.mkdir()
+    for name in ("alpha.py", "Zeta.py"):
+        (folder / name).write_bytes(name.encode())
+    expected = "\n".join(
+        f"models/{name}:{sha256_file(folder / name)}" for name in ("Zeta.py", "alpha.py")
+    )
+    assert tree_fingerprint(tmp_path) == sha256_text(expected)

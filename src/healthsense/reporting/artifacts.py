@@ -93,7 +93,7 @@ class ArtifactWriter:
             if file.exists() and file.is_file():
                 entries.append(
                     {
-                        "relative_path": str(file.resolve().relative_to(self.root.resolve())),
+                        "relative_path": file.resolve().relative_to(self.root.resolve()).as_posix(),
                         "size_bytes": file.stat().st_size,
                         "sha256": sha256_file(file),
                     }

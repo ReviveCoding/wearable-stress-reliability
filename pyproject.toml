@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "healthsense-rcp"
-version = "0.7.0"
+version = "0.7.1"
 description = "Participant-disjoint evaluation of wrist heart-rate estimates and stress alerts."
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -22,6 +22,11 @@ dependencies = [
   "threadpoolctl>=3.5,<4",
   "tabulate>=0.9,<1",
 ]
+
+[project.urls]
+Repository = "https://github.com/ReviveCoding/wearable-stress-reliability"
+Releases = "https://github.com/ReviveCoding/wearable-stress-reliability/releases"
+Issues = "https://github.com/ReviveCoding/wearable-stress-reliability/issues"
 
 [project.optional-dependencies]
 dev = [

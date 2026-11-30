@@ -3,7 +3,7 @@
 | Check | Environment | Coverage |
 |---|---|---|
 | Repository integrity | Windows, Python 3.11 | Editable installation, CPU-only workflow guard, Ruff formatting and lint, bytecode compilation, unit and synthetic end-to-end tests, package build |
-| Installed protocol | Linux, Python 3.12 | Source distribution and wheel build, SHA-256 checksums, installed command, and physiology regression tests run outside the repository |
+| Installed protocol | Linux, Python 3.12 | Source distribution and wheel build, SHA-256 checksums, cross-platform artifact verification, installed command, and physiology regression tests run outside the repository |
 
 The installed-protocol job uses NumPy 2.3.5, SciPy 1.17.0, pandas 2.2.3, scikit-learn 1.8.0, joblib 1.5.3 and threadpoolctl 3.6.0. It publishes the tested wheel, source distribution and checksum file as a workflow artifact for seven days.
 

@@ -97,9 +97,9 @@ def tree_fingerprint(
     root_path = Path(root)
     pieces: list[str] = []
     for pattern in patterns:
-        for path in sorted(root_path.rglob(pattern)):
+        for path in sorted(root_path.rglob(pattern), key=lambda p: p.as_posix()):
             if path.is_file() and ".git" not in path.parts and "outputs" not in path.parts:
-                pieces.append(f"{path.relative_to(root_path)}:{sha256_file(path)}")
+                pieces.append(f"{path.relative_to(root_path).as_posix()}:{sha256_file(path)}")
     return sha256_text("\n".join(pieces))
 
 

@@ -110,6 +110,15 @@ class Integrated(unittest.TestCase):
         script = "import sys,runpy;sys.argv=['g5','plan','hr-bias'];\ntry: runpy.run_module('g5.cli',run_name='__main__')\nexcept SystemExit: pass\nassert not {'numpy','torch','g5.assets','g5.protocol','sklearn'}&sys.modules.keys()"
         subprocess.run([sys.executable, "-B", "-c", script], check=True, capture_output=True)
 
+    def test_configured_checksum_paths_follow_host_path_conventions(self):
+        config = self.root / "config.json"
+        expected = "a" * 64
+        fixtures.save(config, {"trusted_paths_sha256": {"./data/recording.zip": expected}})
+        resolved = cli.configuration("hr-bias", config)
+        self.assertEqual(
+            resolved["trusted_paths_sha256"], {str(Path("data/recording.zip")): expected}
+        )
+
     def test_roles_scheduled_denominator(self):
         rows = [
             dict(person="a", session=s, role=r, fold=1) for s, r in (("1", "train"), ("2", "test"))

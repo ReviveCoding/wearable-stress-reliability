@@ -29,7 +29,6 @@ def configuration(task, config=None):
         "task": task,
         "preregistered_protocol": json.loads((ROOT / "configs/protocol.json").read_text()),
     }
-    c["trusted_paths_sha256"] = {str(Path(p)): h for p, h in c["trusted_paths_sha256"].items()}
     if config:
         overrides = json.loads(Path(config).read_text())
         if overrides.get("task", task) != task:
@@ -43,6 +42,7 @@ def configuration(task, config=None):
                 "arm manifest must match the implemented task; select packet policies or an external candidate through their task options"
             )
         c.update(overrides)
+    c["trusted_paths_sha256"] = {str(Path(p)): h for p, h in c["trusted_paths_sha256"].items()}
     if (
         type(c["draws"]) is not int
         or c["draws"] < 1
@@ -144,7 +144,7 @@ def execute(cfg, out):
             digest(path)
             if path.is_file()
             else {
-                str(f.relative_to(path)): digest(f)
+                f.relative_to(path).as_posix(): digest(f)
                 for ext in ("*.npz", "*.receipts.csv", "*.clock.json")
                 for f in sorted(path.glob(ext))
             }
