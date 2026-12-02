@@ -124,15 +124,19 @@ def predictions(model, rows):
 def select(train, seed):
     # Tune one low-dimensional regularization choice by inner held-person MAE.
     scores = {}
-    people = sorted({r["person"] for r in train})
+    held = defaultdict(list)
+    for row in train:
+        held[row["person"]].append(row)
+    people = sorted(held)
     if len(people) < 2:
         raise ValueError("inner selection needs two training people")
-    for penalty in (0.1, 1):
-        errors = defaultdict(list)
-        for person in people:
-            m = h.fit([r for r in train if r["person"] != person], True, seed, penalty)
+    errors_by_penalty = {p: defaultdict(list) for p in (0.1, 1)}
+    for person in people:
+        complement = [r for r in train if r["person"] != person]
+        for penalty, errors in errors_by_penalty.items():
+            m = h.fit(complement, True, seed, penalty)
             own = defaultdict(dict)
-            for r, out, _ in predictions(m, [r for r in train if r["person"] == person]):
+            for r, out, _ in predictions(m, held[person]):
                 if r["y"] is not None and out:
                     for arm in h.SELECTABLE:
                         if out.get(arm) is not None:
@@ -141,6 +145,7 @@ def select(train, seed):
             for a, v in own.items():
                 if support and support <= v.keys():
                     errors[a].append(mean(v[k] for k in support))
+    for penalty, errors in errors_by_penalty.items():
         scores.update({(p, penalty): mean(e) for p, e in errors.items() if len(e) == len(people)})
     if not scores:
         raise ValueError("no common inner held-person support")
@@ -154,13 +159,14 @@ def matched_coverage(details, level=0.8):
     if not known:
         return result
     w = h.weights([d["person"] for d in known])
+    labels = np.asarray([d["y"] for d in known])
     for name in ("symmetric_20", "translated_20", "fraction_20", "adaptive", "shrunk"):
         if not all(name in d for d in known):
             continue
         bounds = np.asarray([d[name] for d in known])
         mid = bounds.mean(1)
         half = (bounds[:, 1] - bounds[:, 0]) / 2
-        distance = np.abs(np.asarray([d["y"] for d in known]) - mid)
+        distance = np.abs(labels - mid)
         # Dilate or shrink about each fixed center, with a 1 bpm scale for zero-width bands.
         scale = np.maximum(half, 1.0)
         need = distance / scale
