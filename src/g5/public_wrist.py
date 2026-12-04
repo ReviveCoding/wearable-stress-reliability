@@ -3,6 +3,8 @@
 from contextlib import contextmanager
 from io import BytesIO
 from pathlib import PurePosixPath
+from shutil import copyfileobj
+from tempfile import TemporaryFile
 from zipfile import ZipFile
 
 import numpy as np
@@ -19,8 +21,12 @@ def publisher(path, dataset):
             ]
             if len(nested) != 1:
                 raise ValueError("ambiguous Empatica source archive")
-            with ZipFile(BytesIO(archive.read(nested[0]))) as inner:
-                yield inner
+            with TemporaryFile() as backing:
+                with archive.open(nested[0]) as member:
+                    copyfileobj(member, backing, length=1024 * 1024)
+                backing.seek(0)
+                with ZipFile(backing) as inner:
+                    yield inner
         else:
             yield archive
 
