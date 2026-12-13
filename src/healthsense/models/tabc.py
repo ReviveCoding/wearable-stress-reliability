@@ -3,7 +3,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
-import pandas as pd
 
 from healthsense.models.base import PredictionBundle
 from healthsense.temporal import ordered_trace_indices
@@ -64,7 +63,6 @@ class TemporalAsymmetricBoundaryCorrection:
             group_ids = np.zeros(n, dtype=int)
         if time_order is None:
             time_order = np.arange(n, dtype=float)
-        groups = pd.Series(group_ids).astype(str).to_numpy()
         ordering = np.asarray(time_order, dtype=float)
         if ordering.shape != (n,) or np.any(~np.isfinite(ordering)):
             raise ValueError("time_order must be finite with shape [N]")
@@ -77,7 +75,7 @@ class TemporalAsymmetricBoundaryCorrection:
         stress = probs[:, elevated_class].copy()
         corrected = np.zeros(n, dtype=bool)
         raw = stress >= 0.5
-        for idx in ordered_trace_indices(groups, ordering):
+        for idx in ordered_trace_indices(group_ids, ordering):
             corrected[idx] = self._correct_trace(
                 raw[idx], support[idx], quality[idx], self.max_extension_windows, self.min_support
             )

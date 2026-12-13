@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 
 from healthsense.datasets.contracts import CanonicalBatch
+from healthsense.temporal import TRACE_FIELDS
 
 
 def load_canonical(npz_path: str | Path, metadata_path: str | Path) -> CanonicalBatch:
@@ -32,7 +33,7 @@ def load_canonical(npz_path: str | Path, metadata_path: str | Path) -> Canonical
         batch = CanonicalBatch(
             sequence=arr["sequence"],
             labels=arr["labels"],
-            metadata=pd.read_csv(metadata),
+            metadata=pd.read_csv(metadata, dtype=dict.fromkeys(TRACE_FIELDS, str)),
             modality_mask=arr["modality_mask"],
             quality=arr["quality"],
             timing_offset_ms=arr["timing_offset_ms"],

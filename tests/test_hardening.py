@@ -228,3 +228,36 @@ def test_external_transfer_rejects_feature_schema_mismatch():
     external.metadata["feature_schema_id"] = "different_schema_v1"
     with __import__("pytest").raises(ValueError, match="feature schema mismatch"):
         _assert_external_compatible(source, external)
+
+
+def test_trace_keys_isolate_dataset_sensor_and_delimited_session_names():
+    from healthsense.pipeline import _binary_stress_view, _group_time
+
+    batch = make_synthetic_fixture(n_subjects=1, windows_per_subject=6, sequence_length=8)
+    batch.metadata["dataset_id"] = ["d", "d", "d", "e", "d", "d"]
+    batch.metadata["subject_id"] = ["a::b", "a", "a", "a", "a", "a"]
+    batch.metadata["session_id"] = ["c", "b::c", "b::c", "b::c", "b::c", "b::c"]
+    batch.metadata["sensor_config"] = ["w", "w", "c", "w", "w", "w"]
+    batch.metadata["window_end_s"] = [5, 10, 5, 5, 5, 15]
+    batch.labels = np.array([1, 0, 1, 0, 1, 1])
+    batch.metadata["state_label"] = batch.labels
+    groups, _ = _group_time(batch)
+    assert len(np.unique(groups)) == 4
+    assert groups[1] == groups[4] == groups[5]
+    view = _binary_stress_view(batch)
+    assert view.metadata["transition_label"].tolist() == [0, 1, 0, 0, 0, 1]
+
+
+def test_canonical_csv_preserves_zero_padded_session_ids(tmp_path):
+    from healthsense.datasets.loaders import load_canonical
+    from healthsense.pipeline import _group_time
+
+    batch = make_synthetic_fixture(n_subjects=1, windows_per_subject=6, sequence_length=8)
+    batch.metadata["session_id"] = ["01"] * 3 + ["1"] * 3
+    batch.metadata["window_end_s"] = [5, 10, 15] * 2
+    batch.metadata.to_csv(tmp_path / "meta.csv", index=False)
+    np.savez(tmp_path / "data.npz", **{k: v for k, v in vars(batch).items() if k != "metadata"})
+    loaded = load_canonical(tmp_path / "data.npz", tmp_path / "meta.csv")
+    groups, _ = _group_time(loaded)
+    assert len(np.unique(groups)) == 2
+    assert loaded.metadata["session_id"].tolist() == batch.metadata["session_id"].tolist()

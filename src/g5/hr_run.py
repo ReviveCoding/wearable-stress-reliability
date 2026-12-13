@@ -38,7 +38,7 @@ def data(cfg, inputs):
                     for r in read_csv(p):
                         dest.append({**r, "target_end_s": float(r["target_end_s"])})
         rows, boundaries = h.join_controls(pulse, controls)
-        index = {(r["person"], r["end"]): r for r in rows}
+        index = unique(rows, ("person", "session", "end"))
         scheduled = []
         # The original scheduler uses array lengths, before any ECG validity mask or score join.
         for person, obj in publisher_sessions(inputs["public_zip"]):
@@ -47,7 +47,7 @@ def data(cfg, inputs):
             for k in range(2, stop):
                 end = float(2 * k + 8)
                 row = index.pop(
-                    (person, end),
+                    (person, "1", end),
                     dict(
                         person=person,
                         session="1",
@@ -217,6 +217,7 @@ def interval_summary(details):
             records.append(
                 dict(
                     person=d["person"],
+                    session=d["session"],
                     end=d["end"],
                     band=k,
                     width=hi - lo,
@@ -237,6 +238,7 @@ def interval_summary(details):
                 records.append(
                     dict(
                         person=d["person"],
+                        session=d["session"],
                         end=d["end"],
                         band=name,
                         width=upper - lower,
@@ -323,6 +325,7 @@ def run(cfg, inputs):
             r.setdefault("estimates", [])
             if r.get("y") is not None and not np.isfinite(r["y"]):
                 r["y"] = None
+            r.pop("previous", None)
             if last is not None and t - last == 2 and previous is not None:
                 r["previous"] = previous
             previous = h.current_bpm(r)
@@ -466,7 +469,9 @@ def run(cfg, inputs):
                 )
             joint = out.get("past_mean") is not None and out.get("single12") is not None
             if not joint:
-                boundary.append(dict(person=person, end=t, reason="missing_joint_support"))
+                boundary.append(
+                    dict(person=person, session=r["session"], end=t, reason="missing_joint_support")
+                )
             if joint and "lo" in d and y is not None:
                 d.update(
                     lower_error=max(d["lo"] - y, 0),

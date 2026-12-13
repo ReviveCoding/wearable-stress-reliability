@@ -15,6 +15,8 @@ On PPG-DaLiA, bias correction reduced participant-mean heart-rate error from 16.
 | C4 | optional ABC-inspired temporal boundary correction |
 | C5 | calibrated selective routing surface |
 
+The canonical benchmark keeps all sessions of a participant in the same split. Temporal correction, binary transition labels and episode metrics use separate clocks for each dataset, participant, session and sensor configuration. Rerun multi-session evaluations before using earlier participant-level recall, bootstrap intervals or release decisions.
+
 The canonical output combines participant-disjoint scoring, calibration, threshold selection on development participants only, robustness scenarios, latency, release decisions, figures, model cards, and checksum-verified artifacts.
 
 ## Install and run the synthetic CPU benchmark
@@ -47,6 +49,8 @@ healthsense-protocol run hr-bias --input kit=/path/to/G5_HealthSense_Reproductio
 ```
 
 Each run writes its decision ledger, participant summaries, timing, input hashes and verification result into a new directory. The stress protocol uses WESAD baseline and amusement as confirmed nonstress. Use `python -m g5.cli --help` for the task list.
+
+For heart-rate registries, use the same `session` IDs in the pulse and control tables. Legacy single-session archives may omit the field in both tables. Regenerate earlier heart-rate model locks with `hr-development` before transfer because the lock verifies the source code hashes.
 
 To resume from a Git bundle or check results copied between Windows and Linux, see the [instructions for moving a project](docs/moving-a-project.md).
 

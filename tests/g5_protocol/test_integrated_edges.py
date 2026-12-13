@@ -13,6 +13,17 @@ from g5.registry import reconcile
 
 
 class DesignEdges(unittest.TestCase):
+    def test_hr_control_alignment_is_local_to_each_wearing(self):
+        obj = fx.hr_table()
+        pulse = [{**r, "session": session} for session in ("a", "b") for r in obj["pulse"][:3]]
+        controls = [{**r, "session": "b", "center_full12": 90} for r in obj["controls"][:3]]
+        rows, extra = heart.join_controls(pulse, controls)
+        self.assertEqual([r["single12"] for r in rows], [None, None, None, None, 90, 90])
+        self.assertEqual([r["session"] for r in rows], ["a"] * 3 + ["b"] * 3)
+        self.assertEqual(extra, [dict(person="H0", session="b", end=18, reason="control_only")])
+        with self.assertRaisesRegex(ValueError, "session"):
+            heart.join_controls(pulse, obj["controls"][:3])
+
     def test_offset_error_missing_peak_future_cutoff_and_gap_reset(self):
         obj = fx.hr_table()
         shifted = [{**r, "target_end_s": r["target_end_s"] + 2} for r in obj["controls"]]
