@@ -39,6 +39,7 @@ from healthsense.preprocessing.transforms import SequenceStandardizer
 from healthsense.quality.gates import quality_dict
 from healthsense.reporting.artifacts import ArtifactWriter
 from healthsense.reporting.plots import generate_figures
+from healthsense.temporal import ordered_trace_indices, trace_ids
 from healthsense.utils.io import hardware_snapshot, stable_json_hash, tree_fingerprint, utc_now
 from healthsense.utils.seed import set_global_seed
 
@@ -68,9 +69,7 @@ def _runtime_config(
 
 
 def _group_time(batch: CanonicalBatch) -> tuple[np.ndarray, np.ndarray]:
-    group_ids = (
-        batch.metadata["subject_id"].astype(str) + "::" + batch.metadata["session_id"].astype(str)
-    ).to_numpy()
+    group_ids = trace_ids(batch.metadata)
     time_order = batch.metadata["window_end_s"].to_numpy(dtype=float)
     return group_ids, time_order
 
@@ -889,10 +888,8 @@ def _binary_stress_view(batch: CanonicalBatch, *, force_nonstress: bool = False)
     metadata = out.metadata.copy()
     metadata["state_label"] = out.labels
     transition = np.zeros(out.n_samples, dtype=np.int64)
-    for _, group in metadata.groupby(["subject_id", "session_id"], sort=False):
-        ordered = group.sort_values("window_end_s", kind="stable")
-        labels = ordered["state_label"].to_numpy(dtype=int)
-        positions = ordered.index.to_numpy(dtype=int)
+    for positions in ordered_trace_indices(*_group_time(out)):
+        labels = out.labels[positions]
         transition[positions[1:]] = (labels[1:] != labels[:-1]).astype(np.int64)
     metadata["transition_label"] = transition
     out.metadata = metadata

@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import accuracy_score, balanced_accuracy_score, f1_score, log_loss
 
-from healthsense.temporal import ordered_trace_indices
+from healthsense.temporal import ordered_trace_indices, trace_ids
 
 
 def multiclass_brier(y_true: np.ndarray, probabilities: np.ndarray, n_classes: int) -> float:
@@ -72,7 +72,6 @@ def _ordered_group_indices(
     """
     if group_ids is None:
         group_ids = np.zeros(n_samples, dtype=int)
-    groups = pd.Series(group_ids).astype(str).to_numpy()
     if time_order is None:
         time_order = np.arange(n_samples, dtype=float)
     values = np.asarray(time_order, dtype=float)
@@ -80,7 +79,7 @@ def _ordered_group_indices(
         raise ValueError("time_order must have shape [N]")
     if np.any(~np.isfinite(values)):
         raise ValueError("time_order must be finite")
-    return ordered_trace_indices(groups, values)
+    return ordered_trace_indices(group_ids, values)
 
 
 def episode_metrics(
@@ -314,12 +313,20 @@ def slice_metrics(
     probabilities: np.ndarray,
     **kwargs: Any,
 ) -> pd.DataFrame:
+    if len(metadata) != len(y_true) or len(metadata) != len(probabilities):
+        raise ValueError("metadata, y_true and probabilities must have matching lengths")
+    groups = trace_ids(metadata, kwargs.get("group_ids"))
+    times = kwargs.get("time_order")
+    times = np.asarray(metadata["window_end_s"] if times is None else times, dtype=float)
+    if times.shape != (len(metadata),):
+        raise ValueError("time_order must have shape [N]")
     rows = []
-    for subject, idx in metadata.groupby("subject_id", sort=True).groups.items():
-        indices = np.asarray(list(idx), dtype=int)
+    for subject, indices in metadata.groupby(
+        "subject_id", sort=True, observed=True
+    ).indices.items():
         local_kwargs = dict(kwargs)
-        local_kwargs["group_ids"] = np.zeros(len(indices), dtype=int)
-        local_kwargs["time_order"] = metadata.iloc[indices]["window_end_s"].to_numpy(dtype=float)
+        local_kwargs["group_ids"] = groups[indices]
+        local_kwargs["time_order"] = times[indices]
         result, _ = evaluate_predictions(y_true[indices], probabilities[indices], **local_kwargs)
         result["slice_type"] = "subject"
         result["slice_value"] = str(subject)

@@ -41,30 +41,43 @@ def bpm(value):
 
 
 def join_controls(pulse, controls):
-    cols = ("subject", "target_end_s")
-    native = unique([{**r, "target_end_s": float(r["target_end_s"])} for r in pulse], cols)
-    raw_control = unique([{**r, "target_end_s": float(r["target_end_s"])} for r in controls], cols)
-    for person in {k[0] for k in native}:
-        original = sorted(t for p, t in native if p == person)
-        recorded = sorted(t for p, t in raw_control if p == person)
+    # Legacy single-wearing archives omit session on both tables. Never infer a
+    # match between a labeled visit and a record with no visit identifier.
+    has_session = {}
+
+    def index(records):
+        for row in records:
+            person = row["subject"]
+            if has_session.setdefault(person, "session" in row) != ("session" in row):
+                raise ValueError("inconsistent session identifiers in HR tables")
+            session = row.get("session", "1")
+            if session is None or not str(session).strip():
+                raise ValueError("missing HR session identifier")
+            yield {**row, "session": session, "target_end_s": float(row["target_end_s"])}
+
+    cols = ("subject", "session", "target_end_s")
+    native = unique(index(pulse), cols)
+    raw_control = unique(index(controls), cols)
+    for key in {k[:2] for k in native}:
+        original = sorted(t for p, s, t in native if (p, s) == key)
+        recorded = sorted(t for p, s, t in raw_control if (p, s) == key)
         if (
             len(original) == len(recorded)
             and original != recorded
             and len({b - a for a, b in zip(original, recorded)}) == 1
         ):
             raise ValueError("12 s source registry has a systematic offset before relabeling")
-    for (_, t), r in raw_control.items():
+    for (_, _, t), r in raw_control.items():
         if r.get("support_end") is not None and float(r["support_end"]) != t + 2:
             raise ValueError("12 s support/key mismatch")
-    shifted = {(p, t + 2): r for (p, t), r in raw_control.items()}
+    shifted = {(p, s, t + 2): r for (p, s, t), r in raw_control.items()}
     rows = []
-    for k, r in native.items():
-        sec = float(r["target_end_s"])
-        control = shifted.get((k[0], sec))
+    for (person, session, sec), r in native.items():
+        control = shifted.get((person, session, sec))
         rows.append(
             dict(
-                person=k[0],
-                session="1",
+                person=person,
+                session=session,
                 end=sec,
                 y=bpm(r.get("ecg_hr")),
                 rapid=float(r["change_bpm_4s"]) >= 5,
@@ -75,7 +88,9 @@ def join_controls(pulse, controls):
             )
         )
     return rows, [
-        dict(person=k[0], end=k[1], reason="control_only") for k in shifted.keys() - native.keys()
+        dict(person=p, session=s, end=t, reason="control_only")
+        for p, s, t in shifted
+        if (p, s, t) not in native
     ]
 
 
