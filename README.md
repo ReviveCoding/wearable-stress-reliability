@@ -61,7 +61,12 @@ python -m pytest tests -ra
 python -m build
 ```
 
-The numerical environment used for archival comparisons and the optional reproduction-archive checks are listed in the [CI scope](docs/ci_scope.md).
+| Verification scope | Required inputs | How to interpret the result |
+|---|---|---|
+| Public CPU checks | Synthetic signals and labels | The [CI jobs](docs/ci_scope.md) check packaging and protocol behavior. |
+| Five historical comparisons | Set `G5_PILOT_KIT` to the verified archive and run `python -m pytest tests/g5_protocol -ra`. | Without the archive, the comparisons are skipped. Check the skip summary before reporting coverage. |
+| New physiology run | Run `healthsense-protocol preflight hr-bias` with the required files. | Exit status 2 indicates a missing input. The preflight does not score a participant. |
+| GPU evaluation | Supply the processed windows and metadata and request `--device cuda` as shown below. | Verify the resolved device in the run manifest before comparing timings. |
 
 ## Real-data boundaries
 
