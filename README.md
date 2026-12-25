@@ -96,3 +96,5 @@ A requested `cuda` run fails closed when CUDA is unavailable. Run manifests reco
 The benchmarks support comparisons under their recorded participants, signals, selection rules and clocks. Clinical use and cross-device deployment require separate validation.
 
 [Research results](docs/physiology-results.md) · [Aggregate measurements](docs/results.json)
+
+[Technical report](TECHNICAL_REPORT.md)
