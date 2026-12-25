@@ -97,4 +97,6 @@ The benchmarks support comparisons under their recorded participants, signals, s
 
 [Research results](docs/physiology-results.md) · [Aggregate measurements](docs/results.json)
 
-[Technical report](TECHNICAL_REPORT.md)
+## Technical report
+
+[PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)
