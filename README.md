@@ -100,3 +100,9 @@ The benchmarks support comparisons under their recorded participants, signals, s
 ## Technical report
 
 [PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)
+
+## Pretrained weights and inference
+
+Run the five participant-disjoint C2 models on canonical WESAD wrist windows. Each fold has its own mask-aware temporal encoder and training-only channel normalization. This is a research benchmark for stress classification.
+
+[Download the weights](https://github.com/ReviveCoding/wearable-stress-reliability/releases/tag/c2-weights-v1) · [Run inference and reproduce the checks](WEIGHTS.md) · [Inference code](infer_c2.py)
