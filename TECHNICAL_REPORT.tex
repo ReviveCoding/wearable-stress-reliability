@@ -16,27 +16,33 @@
 \setlength{\tabcolsep}{4.5pt}
 \raggedbottom
 \setlength{\emergencystretch}{3em}
-\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\sub}[1]{\subsection{#1}}
 \newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
-\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+
 \newcommand{\mathline}[1]{\par\begingroup
 \setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
 \colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
 \newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\setcounter{secnumdepth}{1}
+\clubpenalty=7000\widowpenalty=7000\displaywidowpenalty=7000
 \makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.6ex plus -.6ex minus -.1ex}{.7ex}{\raggedright\color{Ink}\LARGE\sffamily\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-1.6ex plus -.2ex}{.2ex}{\raggedright\color{Teal}\large\sffamily\bfseries}}
 \def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize wearable-stress-reliability}}
 \def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
 \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
 \makeatother
 \pagestyle{research}
 \begin{document}
+
+
 \color{Ink}
 \linespread{1.075}\selectfont
 
 
 \pdfbookmark[0]{Evaluating wrist estimates at the time a decision is due}{opening}
 
-\kicker{01\quad RESEARCH QUESTION}
+\kicker{RESEARCH QUESTION}
 
 {\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries Evaluating wrist estimates at the time a decision is due\par}
 
@@ -46,11 +52,11 @@
 
 HealthSense-RCP evaluates two uses of wrist signals. A heart-rate estimate must be available at its target time. A stress alert must identify an episode without spending too much time in alarm during confirmed nonstress. The two endpoints use different participants, clocks and denominators.
 
-\sub{Main finding}
+\textsf{\bfseries\color{Teal}Principal finding.}\enspace
 
 Both policies detect 14 episodes. The operational difference includes time to first alert and the number of seconds spent in false alarm. The baseline misses the duration budget by less than half a minute across the recorded nonstress exposure.
 
-\sub{Heart rate on PPG-DaLiA}
+\section{Heart rate on PPG-DaLiA}
 
 The comparison keeps 64,622 targets with estimates from every on-time method, including 8,885 rapid-change windows. Compute mean absolute error within participant and then average over 15 participants. This prevents a longer recording from dominating the estimate.
 
@@ -65,13 +71,33 @@ Deadline-matched wrist estimators & Participant error and false-alert time & Two
 \bottomrule
 \end{tabular}\par\endgroup
 
-\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/wearable-stress-reliability/tree/3d9fa59fb8ca2acc4841a551411e614a80d8fc2c}{\texttt{3d9fa59fb8ca}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
 
 \normalsize
 
-\chaptertitle{02\quad EVIDENCE}{Experimental record}
 
-\begingroup \small\linespread{1.02}\selectfont 
+
+\section{Availability before accuracy}
+
+A wrist estimate for target timestamp $t$ is eligible only if all samples needed for that estimate have arrived by $t$. A centered filter with future support can lower error by observing a later transition but is unavailable at that deadline. The delayed two- and four-second controls each cover 64,637 targets. The common on-time comparison retains 64,622, including 8,885 rapid-change targets. An accuracy comparison that silently switches denominators could attribute a change in coverage to the estimator.
+
+\subsection{Participant weighting}
+
+Let $e_{it}$ be absolute error for participant $i$ at target $t$. With $n_i$ eligible times define the individual mean $m_i$. For $P$ participants the following identity uses covariance normalized by $P$.
+
+\mathline{\bar e_{\rm window}-\bar e_{\rm person}={\sum_i n_i m_i\over\sum_i n_i}-{1\over P}\sum_i m_i={\operatorname{Cov}(n_i,m_i)\over\bar n}.}
+
+Expanding the covariance gives the last equality. A participant with a longer record therefore receives more weight in the window mean. If difficult recordings are shorter, the pooled window error can be smaller than the mean across participants. The participant bootstrap carries the two methods' full time series together so that improvements on overlapping windows cannot masquerade as independent subjects.
+
+\subsection{How much history helps?}
+
+A three-estimate mean reduces variance for stationary noise but can lag a transition. With a linear signal $h_t=a+bt$ sampled once per index, averaging $h_t,h_{t-1},h_{t-2}$ produces $h_t-b$. The signed error is one step of slope even with perfect observations. If individual errors have equal variance $\sigma^2$ and pairwise correlation $\rho$, the noise variance of the average is $\sigma^2(1+2\rho)/3$. Shared overlapping windows reduce the benefit relative to independent measurements.
+
+The recorded mean improvement from a past average to a bias-corrected estimate is 0.755678 bpm. Twelve of 15 participants improve. For independent fair orientations and no ties, the probability of at least twelve in either direction is $2(1+15+105+455)/2^{15}=0.03516$. This unadjusted sign diagnostic addresses direction across participants. The reported interval addresses the magnitude of the mean change. The archived decision to retain the baseline remains part of the record.
+
+\section{Results for the specified comparison}
+
+\begingroup 
 
 \sub{Estimates available on time}
 
@@ -112,7 +138,31 @@ The difference of the rounded means is 0.0001 bpm below the paired reduction rep
 
 \endgroup
 
-\chaptertitle{03\quad ANALYSIS}{How much false-alert time exceeds the budget?}
+
+
+\section{Episode detection and nonstress exposure}
+
+The clock-corrected replay reuses fixed predictions, matches 321 stress keys and does not select a new policy. False-alert seconds are accumulated on the intersection with confirmed nonstress time. Divide by total nonstress seconds and multiply by 60 for false minutes per nonstress hour. The denominator is common to both policies.
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17966\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.16407\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.16407\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.16407\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.16407\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.16407\dimexpr\linewidth-45pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Policy & \bfseries\color{Teal} Planned & \bfseries\color{Teal} Issued & \bfseries\color{Teal} False seconds & \bfseries\color{Teal} First minute & \bfseries\color{Teal} Episodes \\
+\midrule
+Baseline & 2,895 & 932 & 3,120 & 10 & 14 \\
+Selected & 2,895 & 932 & 3,407 & 8 & 14 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The difference of 287 false seconds corresponds to about 0.743 additional minutes per nonstress hour. Both reach 14 detected episodes but the selected rule finds two fewer in the first minute. The stored duration-recall contrast is +0.04078 with interval \ensuremath{-}0.00992 to +0.10343 across 15 participants. Counting only whether an episode was ever detected loses this distinction.
+
+\subsection{Amusement and external comparisons}
+
+An independent endpoint concerns a frozen amusement rule on the 932 issued windows. It flags 52 of 172 amusement windows, 28 of 439 neutral windows and 28 of 321 stress windows. These are 30.23\%, 6.38\% and 8.72\% respectively. They cannot be substituted for false-alert duration in the stress study.
+
+On the PhysioNet rest panel the flag count falls from 122 to 35 over 568 targets for 34 participants. Pooled subtraction gives \ensuremath{-}0.1532. The participant-mean difference is \ensuremath{-}0.1076 with interval \ensuremath{-}0.2065 to \ensuremath{-}0.0126. Different target counts per participant account for the different weighting. The EmoWear comparison has 53,902 within-position pairs but only 48 participants. Agreement is 0.5109 with interval 0.4953 to 0.5261. Neither analysis establishes the alert budget on the original WESAD clock or clinical validity for a new wearer.
+
+\section{How much false-alert time exceeds the budget?}
 
 Let $E$ be confirmed nonstress seconds and $F$ the length of the union of alert intervals intersected with that exposure. Exclude unscored time from both. A budget of $b$ minutes per nonstress hour is a constraint on total duration.
 
@@ -141,33 +191,41 @@ At exposure 23,186.004 seconds, the eight-minute rule allows at most about 3,091
 
 Using the rounded reported rates gives about 28.6 excess seconds for the independent baseline and 315.7 for the selected policy. Rounding the rate before comparing with the limit can obscure a small violation. The outcome remains an offline alarm metric.
 
-\chaptertitle{04\quad VERIFICATION}{Dependence within a group}
+
+
+\section{From classification to alert replay}
+
+\subsection{The earlier classification and alert protocols}
+
+{\small\sffamily\color{Muted}A1, pp. 2, 3, 5\par}\nopagebreak
+
+WESAD is a public wearable stress and affect detection dataset with physiological and motion data from wrist-and chest-worn devices for 15 subjects in a lab study. It includes modalities such as BVP, ECG, EDA, EMG, respiration, body temperature, and three-axis acceleration. The project uses WESAD as public benchmark evidence, not clinical or production evidence.
+
+The framework separates model scores from operating decisions. This matters because a class argmax can indicate stress while a thresholded alert can still reject the same window. The release gate evaluates the operating behavior, not just aggregate score quality.
+
+This distinction is important because thresholded operating decisions are the release-relevant behavior. A model can have better aggregate macro-F1 and calibration but still be unsafe to release if the chosen decision rule rejects critical stress episodes for a held-out participant.
+
+Fallback result No screened C1 fallback candidate satisfied the joint constraints. C1 fallback/recovery route was stopped, and C2 remained the recall-protecting anchor.
+
+\section{Reproducing the comparison}
 
 \kicker{Audit unit\quad held-out participant}
 
 Map each alert interval to the corrected annotation clock and merge overlaps. Intersect with baseline and amusement spans before adding seconds. Independently reconstruct the first eligible alert per stress episode. Keep the heart-rate analysis participant-weighted and exclude every future-looking window.
 
-\sub{Statistical considerations}
-
-When several observations share the same source, the independent sampling unit can be much larger than a row. For a paired comparison let $S_g$ be the sum of signed differences within group $g$ and $N_g$ the number of eligible rows. The row-weighted target and the equal-group target are
-
-\mathline{\widehat D_r=\frac{\sum_g S_g}{\sum_g N_g},\qquad \widehat D_g=\frac1G\sum_g\frac{S_g}{N_g}.}
-
-The first estimates a change for a typical row. The second gives each source equal influence regardless of its length. When a study specifies one target, the other is a sensitivity analysis. Equal-sized groups make the two estimates coincide.
-
-For a paired cluster bootstrap, sample group identifiers with replacement. Copy all observations of the selected group into both arms with the same multiplicity. Recompute the complete statistic within each draw, including any ratio or class average. A rowwise draw would detach measurements that share circumstances. With only a few independent groups, report individual differences and the result of omitting each group.
-
 \sub{Reproduction}
 
 Use the physiology protocol and aggregate results to check window eligibility, participant weights and exposure time. The historical classification comparison is documented in the HealthSense-RCP technical documentation report, section 1. CPU smoke tests exercise synthetic signals. These offline evaluations do not establish clinical performance.
 
-\chaptertitle{05\quad SOURCES}{Evidence and references}
 
-\sub{wearable-stress-reliability}
 
-{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+\section{Study records and references}
+
+\subsection{Source files at the evidence revision}
 
 \begingroup\small\raggedright
+
+
 
 \entry{R1}{\href{https://github.com/ReviveCoding/wearable-stress-reliability/blob/3d9fa59fb8ca2acc4841a551411e614a80d8fc2c/README.md}{Project documentation}}
 
@@ -177,15 +235,25 @@ Use the physiology protocol and aggregate results to check window eligibility, p
 
 \entry{R4}{\href{https://github.com/ReviveCoding/wearable-stress-reliability/blob/3d9fa59fb8ca2acc4841a551411e614a80d8fc2c/docs/ci_scope.md}{docs/\allowbreak{}ci\_\allowbreak{}scope.md}}
 
-\entry{A1}{Jinwoo Bae. HealthSense-RCP. Technical Documentation Report, section 1. Participant-held-out classification study.}
+
+
+\entry{A1}{Jinwoo Bae. \emph{HealthSense-RCP}. Author archive. Page references identify the material adapted in the experimental account.}
 
 \endgroup
 
-\sub{Methods and data}
+\subsection{Methods and data}
+
+
 
 Deep PPG [M1] provides background for PPG-DaLiA. WESAD [M2] supplies the separate stress protocol. Resampling [M3] is over participants for the heart-rate comparison. Neither population provides a clinical decision threshold.
 
+
+
+\textsf{\color{Teal}[S1]} The independent sign calculation uses one direction per participant. The error estimate retains the magnitude of each participant's change.
+
 \begingroup\small\raggedright
+
+
 
 \entry{M1}{\href{https://www.mdpi.com/1424-8220/19/14/3079}{A. Reiss et al. (2019). Deep PPG: Large-Scale Heart Rate Estimation with Convolutional Neural Networks. Sensors 19, 3079.}}
 
@@ -193,9 +261,15 @@ Deep PPG [M1] provides background for PPG-DaLiA. WESAD [M2] supplies the separat
 
 \entry{M3}{\href{https://doi.org/10.1214/aos/1176344552}{B. Efron (1979). Bootstrap Methods: Another Look at the Jackknife. Annals of Statistics. 10.1214/aos/1176344552}}
 
+
+
+\entry{S1}{\href{https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/signtest.htm}{National Institute of Standards and Technology. Dataplot reference manual. Sign test.}}
+
 \endgroup
 
-\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+\medskip\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+
 
 {\small\sffamily\href{https://github.com/ReviveCoding/wearable-stress-reliability}{ReviveCoding / wearable-stress-reliability}\par}
 
